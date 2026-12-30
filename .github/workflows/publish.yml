@@ -17,7 +17,7 @@ concurrency:
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 15
     environment:
       name: github-pages
@@ -44,3 +44,21 @@ jobs:
       - name: Publish Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Verify the published release
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..18}; do
+            if curl --fail --silent --show-error --max-time 15 "${PAGE_URL%/}/release.json?run=${GITHUB_RUN_ID}" -o /tmp/live-release.json &&
+               cmp -s release.json /tmp/live-release.json &&
+               curl --fail --silent --show-error --max-time 15 "${PAGE_URL%/}/index.html?run=${GITHUB_RUN_ID}" -o /tmp/live-index.html &&
+               cmp -s index.html /tmp/live-index.html; then
+              echo "Verified the live release manifest and application entry point."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The live release did not match the published files."
+          exit 1
