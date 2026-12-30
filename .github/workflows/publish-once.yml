@@ -1,0 +1,71 @@
+name: Publish with a temporary local runner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, qualivision-release-20261230]
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GIT_CONFIG_GLOBAL: /tmp/qualivision-release-${{ github.run_id }}.gitconfig
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - name: Check out the verified release
+        uses: actions/checkout@v4
+        with:
+          ref: 3d6ea01a2ffc088df9a22e5d4fdceced63d31ac6
+          persist-credentials: false
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Package public application files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _site
+          cp index.html favicon.svg release.json .nojekyll _site/
+          cp -R assets samples _site/
+          python3 - <<'PY'
+          import tarfile
+          with tarfile.open('artifact.tar','w',format=tarfile.GNU_FORMAT,dereference=True) as archive:
+              archive.add('_site',arcname='.')
+          with tarfile.open('artifact.tar') as archive:
+              assert all(item.isfile() or item.isdir() for item in archive)
+          PY
+      - name: Upload public application
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: artifact.tar
+          retention-days: 1
+          compression-level: 0
+      - name: Publish Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Verify the published release
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..18}; do
+            if curl --fail --silent --show-error --max-time 15 "${PAGE_URL%/}/release.json?run=${GITHUB_RUN_ID}" -o /tmp/qualivision-live-release.json &&
+               cmp -s release.json /tmp/qualivision-live-release.json &&
+               curl --fail --silent --show-error --max-time 15 "${PAGE_URL%/}/index.html?run=${GITHUB_RUN_ID}" -o /tmp/qualivision-live-index.html &&
+               cmp -s index.html /tmp/qualivision-live-index.html; then
+              echo "Verified the live release manifest and application entry point."
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
