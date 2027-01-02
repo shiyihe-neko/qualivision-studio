@@ -1,5 +1,9 @@
 {
-  "version": "0.7.76",
-  "source_commit": "cb0073987ef44043d0096515695e579e82e99105",
-  "application": "QualiVision Studio"
+  "version": "0.7.77",
+  "source_commit": "92c75ed9aa2b47c172da19789518403c7ece4ff1",
+  "source_repository": "shiyihe-neko/qualivision_web",
+  "build_id": "qv-0.7.77-b44530307a0e7c06",
+  "application": "QualiVision Studio",
+  "built_at": "2027-01-02T03:17:35.332746+00:00",
+  "history_reader": "Production history reader not enabled; existing test-only service unchanged."
 }
