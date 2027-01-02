@@ -1,9 +1,9 @@
 {
-  "version": "0.7.77",
-  "source_commit": "92c75ed9aa2b47c172da19789518403c7ece4ff1",
+  "version": "0.7.78",
+  "source_commit": "697f7c1aed95ccf93b921cd794341a36051691b7",
   "source_repository": "shiyihe-neko/qualivision_web",
-  "build_id": "qv-0.7.77-b44530307a0e7c06",
+  "build_id": "qv-0.7.78-ea4b5ffb156c3e1e",
   "application": "QualiVision Studio",
-  "built_at": "2027-01-02T03:17:35.332746+00:00",
-  "history_reader": "Production history reader not enabled; existing test-only service unchanged."
+  "built_at": "2027-01-02T15:52:04.194Z",
+  "history_reader": "https://qualivision-history-reader-783931881891.us-central1.run.app/google-revision"
 }
